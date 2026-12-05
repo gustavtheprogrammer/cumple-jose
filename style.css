@@ -1,0 +1,207 @@
+:root {
+  --rojo: #e60033;
+  --granate: #5a0000;
+  --casi-negro: #0d0000;
+  --negro: #000;
+  --blanco: #fff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+.poster {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  container-type: size;
+  background: var(--negro);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  visibility: hidden;
+}
+.scene.active, .scene.leaving { visibility: visible; }
+
+.line {
+  display: block;
+  width: 100%; /* el texto entra y sale desde el borde de la pantalla */
+  flex-shrink: 0; /* sin esto flex comprime las líneas y las encima */
+  overflow: hidden;
+  white-space: nowrap;
+}
+.line > span { display: block; }
+
+.live, .front, .tonight, .countdown {
+  font-family: Anton, Impact, sans-serif;
+  font-weight: 400; /* Anton solo trae este peso, y ya es negrita */
+  text-transform: uppercase;
+  line-height: 0.85;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+/* El padding evita que el overflow hidden corte las mayúsculas, que en Anton
+   sobresalen de una línea de 0.85; el margen negativo compensa el espacio. */
+.live .line, .front .line, .tonight .line, .countdown .line {
+  padding: 0.1em 0.02em 0.08em;
+  margin: -0.05em 0 -0.06em;
+}
+
+/* 1. SAVE THE DATE */
+.live {
+  background: linear-gradient(var(--granate), var(--casi-negro));
+  font-size: 34cqmin; /* tres líneas tienen que caber en el alto */
+}
+.live .line > span {
+  color: transparent;
+  background: linear-gradient(var(--rojo) 35%, #8a001f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  padding: 0.06em 0;
+  margin: -0.06em 0;
+}
+.live { --stagger: var(--stagger-live); }
+
+/* 2 y 3. Fondo rojo */
+.front, .tonight {
+  background: linear-gradient(var(--rojo) 66%, #8a001f);
+  color: var(--granate);
+}
+.front { font-size: 34cqmin; }
+.tonight { font-size: 23cqmin; } /* BIRTHDAY tiene que caber en el ancho */
+
+.front { --stagger: var(--stagger-front); }
+.tonight { --stagger: var(--stagger-tonight); }
+
+/* 4. Contador */
+.countdown {
+  --stagger: var(--stagger-front);
+  background: linear-gradient(var(--granate), var(--casi-negro));
+  color: var(--rojo);
+  font-size: 17cqmin; /* "00:00:00:00" tiene que caber en el ancho */
+  font-variant-numeric: tabular-nums; /* que los números no bailen al cambiar */
+}
+
+/* Entrada desde la derecha y salida hacia la izquierda, línea por línea */
+.scene.active .line > span {
+  animation: desde-derecha var(--slide) cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i) * var(--stagger));
+}
+.scene.leaving .line > span {
+  animation: hacia-izquierda var(--salida) cubic-bezier(0.7, 0, 0.84, 0) both;
+  animation-delay: calc(var(--i) * var(--stagger));
+}
+
+/* Footer debajo del póster: se ve al hacer scroll */
+.footer {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+  background: var(--casi-negro);
+  border-top: 1px solid var(--granate);
+}
+.ft-btn {
+  min-width: 140px;
+  padding: 14px 24px;
+  border: 2px solid var(--rojo);
+  border-radius: 999px;
+  font: 400 20px/1 Anton, Impact, sans-serif;
+  text-transform: uppercase;
+  text-align: center;
+  text-decoration: none;
+  color: var(--rojo);
+  transition: background 200ms, color 200ms, transform 150ms;
+}
+.ft-principal { background: var(--rojo); color: var(--casi-negro); }
+.ft-btn:hover, .ft-btn:focus-visible { background: var(--blanco); border-color: var(--blanco); color: var(--casi-negro); }
+.ft-btn:active { transform: scale(0.96); }
+.ft-btn:focus-visible { outline: 2px solid var(--blanco); outline-offset: 3px; }
+button.ft-btn { cursor: pointer; background-color: transparent; }
+button.ft-principal { background-color: var(--rojo); }
+.ft-btn:disabled { opacity: 0.6; cursor: wait; }
+
+/* Ventana de confirmación de asistencia */
+.rsvp {
+  margin: auto;
+  width: min(92vw, 380px);
+  padding: 32px 24px 24px;
+  border: 2px solid var(--rojo);
+  border-radius: 16px;
+  background: var(--casi-negro);
+  color: var(--blanco);
+  font: 16px/1.4 system-ui, sans-serif;
+}
+.rsvp::backdrop { background: rgb(0 0 0 / 0.75); }
+.rsvp h2 {
+  margin-bottom: 20px;
+  font: 400 28px/1 Anton, Impact, sans-serif;
+  text-transform: uppercase;
+  color: var(--rojo);
+}
+.rsvp form:not([hidden]), .rsvp #rsvp-listo:not([hidden]) { display: grid; gap: 16px; }
+.rsvp label { display: grid; gap: 6px; font-size: 14px; }
+.rsvp input {
+  padding: 12px;
+  border: 1px solid var(--granate);
+  border-radius: 8px;
+  background: var(--negro);
+  color: var(--blanco);
+  font-size: 16px; /* 16px evita que el iPhone haga zoom al escribir */
+}
+.rsvp input:focus-visible { outline: 2px solid var(--rojo); }
+.rsvp-estado:empty { display: none; }
+.rsvp-x {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  border: 0;
+  background: none;
+  color: var(--blanco);
+  font-size: 28px;
+  cursor: pointer;
+}
+
+/* Flecha para bajar al footer */
+html { scroll-behavior: smooth; }
+.bajar {
+  position: absolute;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  right: calc(20px + env(safe-area-inset-right));
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--blanco);
+  animation: rebote 1.6s ease-in-out infinite;
+}
+.bajar svg {
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bajar:focus-visible { outline: 2px solid var(--blanco); outline-offset: 2px; border-radius: 50%; }
+
+@keyframes desde-derecha { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes hacia-izquierda { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes rebote { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene.active { animation: fade var(--fade) ease both; }
+  .scene.active .line > span, .scene.leaving .line > span { animation: none !important; }
+  .scene.leaving { visibility: hidden; }
+  html { scroll-behavior: auto; }
+  .bajar { animation: none; }
+}

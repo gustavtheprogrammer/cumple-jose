@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kinetic poster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="poster">
+    <a class="bajar" href="#footer" aria-label="Bajar a confirmar asistencia">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </a>
+  </main>
+  <footer class="footer" id="footer">
+    <button type="button" class="ft-btn ft-principal" id="btn-asistir">Asistir</button>
+    <a class="ft-btn" href="https://waze.com/ul?navigate=yes&amp;q=El%20Moro%20Lindora%2C%20Santa%20Ana%2C%20Costa%20Rica" target="_blank" rel="noopener">Ubicación</a>
+  </footer>
+  <dialog class="rsvp" id="rsvp" aria-labelledby="rsvp-titulo">
+    <button type="button" class="rsvp-x" data-cerrar aria-label="Cerrar">×</button>
+    <h2 id="rsvp-titulo">Confirmar asistencia</h2>
+    <form id="rsvp-form">
+      <label>Nombre
+        <input name="nombre" required maxlength="80" autocomplete="name">
+      </label>
+      <button type="submit" class="ft-btn ft-principal">Confirmar</button>
+      <p class="rsvp-estado" id="rsvp-estado" role="status"></p>
+    </form>
+    <div id="rsvp-listo" hidden>
+      <p id="rsvp-gracias" role="status"></p>
+      <button type="button" class="ft-btn" data-cerrar>Cerrar</button>
+    </div>
+  </dialog>
+  <script src="script.js"></script>
+  <script src="rsvp.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+// Duraciones en milisegundos.
+const TIMING = {
+  liveSlide: 500,     // entrada desde la derecha (todas las escenas)
+  salida: 400,        // salida hacia la izquierda (todas las escenas)
+  liveStagger: 150,
+  liveHold: 1000,
+  fade: 300,          // solo para prefers-reduced-motion
+  frontStagger: 120,
+  frontHold: 1500,
+  tonightStagger: 100,
+  tonightHold: 1200,
+  countdownHold: 4100, // 0.5 entrada + 4.1 quieto + 0.4 salida = 5 s
+};
+
+// Hora de Costa Rica (UTC-6, sin horario de verano), así cuenta bien desde cualquier país.
+const EVENTO = new Date("2027-01-30T15:00:00-06:00");
+
+function faltan() {
+  const s = Math.max(0, Math.floor((EVENTO - Date.now()) / 1000));
+  if (s === 0) return ["ES", "HOY"];
+  // días:horas:minutos:segundos en una sola línea
+  return [[Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]
+    .map((n) => String(n).padStart(2, "0")).join(":")];
+}
+
+const SCENES = [
+  { type: "live", lines: ["SAVE", "THE", "DATE"] },
+  { type: "tonight", lines: ["JOSE'S", "30TH", "BIRTHDAY"] },
+  { type: "front", lines: ["30", "01", "27"] },
+  { type: "countdown", lines: faltan() },
+];
+
+const STAGGER = {
+  live: TIMING.liveStagger,
+  front: TIMING.frontStagger,
+  tonight: TIMING.tonightStagger,
+  countdown: TIMING.frontStagger,
+};
+const HOLD = {
+  live: TIMING.liveHold,
+  front: TIMING.frontHold,
+  tonight: TIMING.tonightHold,
+  countdown: TIMING.countdownHold,
+};
+
+// Escalonado total: la última línea arranca (n - 1) pasos después de la primera.
+const escalonado = ({ type, lines }) => (lines.length - 1) * STAGGER[type];
+// Tiempo en pantalla antes de salir: entrada + pausa.
+const duracion = (e) => escalonado(e) + TIMING.liveSlide + HOLD[e.type];
+const salida = (e) => escalonado(e) + TIMING.salida;
+
+const poster = document.querySelector(".poster");
+const css = {
+  "--slide": TIMING.liveSlide,
+  "--stagger-live": TIMING.liveStagger,
+  "--fade": TIMING.fade,
+  "--salida": TIMING.salida,
+  "--stagger-front": TIMING.frontStagger,
+  "--stagger-tonight": TIMING.tonightStagger,
+};
+for (const [nombre, ms] of Object.entries(css)) poster.style.setProperty(nombre, `${ms}ms`);
+
+const escenas = SCENES.map(({ type, lines }) => {
+  const el = document.createElement("section");
+  el.className = `scene ${type}`;
+  el.innerHTML = lines
+    .map((texto, i) => `<span class="line"><span style="--i:${i}">${texto}</span></span>`)
+    .join("");
+  poster.append(el);
+  return el;
+});
+
+// El contador se reescribe cada segundo; si llegó la hora pasa a "ES HOY".
+const contador = escenas[SCENES.findIndex((e) => e.type === "countdown")];
+function actualizar() {
+  const lineas = faltan();
+  const spans = contador.querySelectorAll(".line > span");
+  if (spans.length !== lineas.length) {
+    contador.innerHTML = lineas
+      .map((t, i) => `<span class="line"><span style="--i:${i}">${t}</span></span>`).join("");
+  } else spans.forEach((el, i) => { if (el.textContent !== lineas[i]) el.textContent = lineas[i]; });
+}
+setInterval(actualizar, 1000);
+
+// Quitar y volver a poner .active reinicia las animaciones CSS en cada vuelta.
+function mostrar(i) {
+  escenas.forEach((el, j) => {
+    el.classList.remove("leaving");
+    el.classList.toggle("active", i === j);
+  });
+  setTimeout(salir, duracion(SCENES[i]), i);
+}
+
+// Las letras se van a la izquierda y después entra la siguiente escena.
+function salir(i) {
+  escenas[i].classList.replace("active", "leaving");
+  setTimeout(mostrar, salida(SCENES[i]), (i + 1) % SCENES.length);
+}
+
+// Esperar la fuente evita que la primera vuelta salga en el fallback.
+document.fonts.load("1em Anton").finally(() => mostrar(0));
