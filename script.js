@@ -13,7 +13,7 @@ const TIMING = {
 };
 
 // Hora de Costa Rica (UTC-6, sin horario de verano), así cuenta bien desde cualquier país.
-const EVENTO = new Date("2027-01-30T15:00:00-06:00");
+const EVENTO = new Date("2027-01-30T16:00:00-06:00");
 
 function faltan() {
   const s = Math.max(0, Math.floor((EVENTO - Date.now()) / 1000));
@@ -26,8 +26,18 @@ function faltan() {
 const SCENES = [
   { type: "live", lines: ["SAVE", "THE", "DATE"] },
   { type: "tonight", lines: ["JOSE'S", "30TH", "BIRTHDAY"] },
+  { type: "live", lines: ["SAN", "JOSE"] },
   { type: "front", lines: ["30", "01", "27"] },
   { type: "countdown", lines: faltan() },
+];
+
+// [fondo, letras] por pantalla, en orden; si hay más pantallas que colores, vuelve a empezar.
+const COLORES = [
+  ["#B8AB3C", "#DBDD35"],
+  ["#142C46", "#386290"],
+  ["#C93417", "#E97431"],
+  ["#B8AB3C", "#DBDD35"], // 4 y 5 intercambiadas a pedido
+  ["#9F1C30", "#CB3C4D"],
 ];
 
 const STAGGER = {
@@ -60,9 +70,12 @@ const css = {
 };
 for (const [nombre, ms] of Object.entries(css)) poster.style.setProperty(nombre, `${ms}ms`);
 
-const escenas = SCENES.map(({ type, lines }) => {
+const escenas = SCENES.map(({ type, lines }, n) => {
   const el = document.createElement("section");
   el.className = `scene ${type}`;
+  const [fondo, letras] = COLORES[n % COLORES.length];
+  el.style.setProperty("--fondo", fondo);
+  el.style.setProperty("--letras", letras);
   el.innerHTML = lines
     .map((texto, i) => `<span class="line"><span style="--i:${i}">${texto}</span></span>`)
     .join("");

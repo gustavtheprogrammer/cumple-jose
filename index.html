@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
   <main class="poster">
@@ -17,7 +17,7 @@
   </main>
   <footer class="footer" id="footer">
     <button type="button" class="ft-btn ft-principal" id="btn-asistir">Asistir</button>
-    <a class="ft-btn" href="https://waze.com/ul?navigate=yes&amp;q=El%20Moro%20Lindora%2C%20Santa%20Ana%2C%20Costa%20Rica" target="_blank" rel="noopener">Ubicación</a>
+    <a class="ft-btn" href="https://pin.it/2K9A4Rjs7" target="_blank" rel="noopener">Dress Code</a>
   </footer>
   <dialog class="rsvp" id="rsvp" aria-labelledby="rsvp-titulo">
     <button type="button" class="rsvp-x" data-cerrar aria-label="Cerrar">×</button>
@@ -26,15 +26,21 @@
       <label>Nombre
         <input name="nombre" required maxlength="80" autocomplete="name">
       </label>
+      <fieldset class="rsvp-opciones">
+        <legend>¿Necesitas transporte?</legend>
+        <label>Sí <input type="radio" name="transporte" value="Sí" required></label>
+        <label>No <input type="radio" name="transporte" value="No"></label>
+      </fieldset>
       <button type="submit" class="ft-btn ft-principal">Confirmar</button>
       <p class="rsvp-estado" id="rsvp-estado" role="status"></p>
     </form>
     <div id="rsvp-listo" hidden>
       <p id="rsvp-gracias" role="status"></p>
+      <a class="ft-btn ft-principal" id="btn-calendario" href="evento.ics">Agregar al calendario</a>
       <button type="button" class="ft-btn" data-cerrar>Cerrar</button>
     </div>
   </dialog>
-  <script src="script.js"></script>
-  <script src="rsvp.js"></script>
+  <script src="script.js?v=6"></script>
+  <script src="rsvp.js?v=4"></script>
 </body>
 </html>
