@@ -25,9 +25,9 @@ function faltan() {
 
 const SCENES = [
   { type: "live", lines: ["SAVE", "THE", "DATE"] },
+  { type: "front", lines: ["30", "01", "27"] },
   { type: "tonight", lines: ["JOSE'S", "30TH", "BIRTHDAY"] },
   { type: "live", lines: ["SAN", "JOSE"] },
-  { type: "front", lines: ["30", "01", "27"] },
   { type: "countdown", lines: faltan() },
 ];
 
@@ -96,7 +96,26 @@ function actualizar() {
 setInterval(actualizar, 1000);
 
 // Quitar y volver a poner .active reinicia las animaciones CSS en cada vuelta.
+// El pie toma los colores de la pantalla actual: fondo oscurecido, botones del color de las letras.
+// La ventana de confirmación copia estos colores al abrirse (rsvp.js) y no cambia mientras está abierta.
+const pie = document.querySelector(".footer");
+// Texto del botón relleno: oscuro sobre colores claros, blanco sobre oscuros (que se lea).
+const esClaro = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b > 130;
+};
+function pintarPie(i) {
+  const [fondo, letras] = COLORES[i % COLORES.length];
+  pie.style.setProperty("--marino", `color-mix(in srgb, ${fondo} 35%, black)`);
+  pie.style.setProperty("--marino-oscuro", `color-mix(in srgb, ${fondo} 20%, black)`);
+  pie.style.setProperty("--acento", letras);
+  pie.style.setProperty("--borde", letras);
+  pie.style.setProperty("--texto-boton", esClaro(letras) ? "#111" : "#fff");
+}
+console.assert(esClaro("#DBDD35") && !esClaro("#386290"), "esClaro");
+
 function mostrar(i) {
+  pintarPie(i);
   escenas.forEach((el, j) => {
     el.classList.remove("leaving");
     el.classList.toggle("active", i === j);

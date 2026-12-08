@@ -1,8 +1,9 @@
 :root {
-  --rojo: #e60033;
-  --granate: #5a0000;
-  --casi-negro: #0d0000;
-  --negro: #000;
+  /* botones, pie y ventana de confirmación (las pantallas usan COLORES en script.js) */
+  --acento: #DBDD35;      /* amarillo de la paleta */
+  --borde: #386290;       /* azul de la paleta */
+  --marino: #142C46;      /* fondo azul marino de la paleta */
+  --marino-oscuro: #0b1a2b;
   --blanco: #fff;
 }
 
@@ -15,7 +16,7 @@
   height: 100dvh;
   overflow: hidden;
   container-type: size;
-  background: var(--negro);
+  background: var(--marino-oscuro);
 }
 
 .scene {
@@ -111,27 +112,28 @@
   justify-content: center;
   gap: 16px;
   padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
-  background: var(--casi-negro);
-  border-top: 1px solid var(--granate);
+  background: var(--marino);
+  border-top: 1px solid var(--borde);
+  transition: background 400ms, border-color 400ms; /* colores cambian con la pantalla: pintarPie en script.js */
 }
 .ft-btn {
   min-width: 140px;
   padding: 14px 24px;
-  border: 2px solid var(--rojo);
+  border: 2px solid var(--acento);
   border-radius: 999px;
   font: 400 20px/1 Anton, Impact, sans-serif;
   text-transform: uppercase;
   text-align: center;
   text-decoration: none;
-  color: var(--rojo);
-  transition: background 200ms, color 200ms, transform 150ms;
+  color: var(--acento);
+  transition: background 400ms, border-color 400ms, color 400ms, transform 150ms;
 }
-.ft-principal { background: var(--rojo); color: var(--casi-negro); }
-.ft-btn:hover, .ft-btn:focus-visible { background: var(--blanco); border-color: var(--blanco); color: var(--casi-negro); }
+.ft-principal { background: var(--acento); color: var(--texto-boton, var(--marino)); }
+.ft-btn:hover, .ft-btn:focus-visible { background: var(--blanco); border-color: var(--blanco); color: var(--marino); }
 .ft-btn:active { transform: scale(0.96); }
 .ft-btn:focus-visible { outline: 2px solid var(--blanco); outline-offset: 3px; }
 button.ft-btn { cursor: pointer; background-color: transparent; }
-button.ft-principal { background-color: var(--rojo); }
+button.ft-principal { background-color: var(--acento); }
 .ft-btn:disabled { opacity: 0.6; cursor: wait; }
 
 /* Ventana de confirmación de asistencia */
@@ -139,9 +141,9 @@ button.ft-principal { background-color: var(--rojo); }
   margin: auto;
   width: min(92vw, 380px);
   padding: 32px 24px 24px;
-  border: 2px solid var(--rojo);
+  border: 2px solid var(--acento);
   border-radius: 16px;
-  background: var(--casi-negro);
+  background: var(--marino);
   color: var(--blanco);
   font: 16px/1.4 system-ui, sans-serif;
 }
@@ -150,19 +152,19 @@ button.ft-principal { background-color: var(--rojo); }
   margin-bottom: 20px;
   font: 400 28px/1 Anton, Impact, sans-serif;
   text-transform: uppercase;
-  color: var(--rojo);
+  color: var(--acento);
 }
 .rsvp form:not([hidden]), .rsvp #rsvp-listo:not([hidden]) { display: grid; gap: 16px; }
 .rsvp label { display: grid; gap: 6px; font-size: 14px; }
 .rsvp input {
   padding: 12px;
-  border: 1px solid var(--granate);
+  border: 1px solid var(--borde);
   border-radius: 8px;
-  background: var(--negro);
+  background: var(--marino-oscuro);
   color: var(--blanco);
   font-size: 16px; /* 16px evita que el iPhone haga zoom al escribir */
 }
-.rsvp input:focus-visible { outline: 2px solid var(--rojo); }
+.rsvp input:focus-visible { outline: 2px solid var(--acento); }
 .rsvp-opciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; border: none; font-size: 14px; }
 .rsvp-opciones legend { float: left; margin-right: 8px; }
 .rsvp-opciones label { display: flex; align-items: center; gap: 8px; font-size: 16px; cursor: pointer; }
@@ -173,18 +175,19 @@ button.ft-principal { background-color: var(--rojo); }
   width: 22px;
   height: 22px;
   padding: 0;
-  border: 2px solid var(--rojo);
+  border: 2px solid var(--acento);
   border-radius: 4px;
-  background: var(--negro);
+  background: var(--marino-oscuro);
   cursor: pointer;
 }
 .rsvp-opciones input:checked {
   background:
-    linear-gradient(45deg, transparent 40%, var(--blanco) 40% 60%, transparent 60%) center / 60% 60% no-repeat,
-    linear-gradient(-45deg, transparent 40%, var(--blanco) 40% 60%, transparent 60%) center / 60% 60% no-repeat,
-    var(--negro);
+    linear-gradient(45deg, transparent 40%, var(--acento) 40% 60%, transparent 60%) center / 60% 60% no-repeat,
+    linear-gradient(-45deg, transparent 40%, var(--acento) 40% 60%, transparent 60%) center / 60% 60% no-repeat,
+    var(--marino-oscuro);
 }
 .rsvp-estado:empty { display: none; }
+.rsvp-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
 .rsvp-x {
   position: absolute;
   top: 8px;

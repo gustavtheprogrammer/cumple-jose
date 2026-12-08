@@ -15,6 +15,22 @@ const ERRORES = {
   server: "Algo falló. Intenta de nuevo en un momento.",
 };
 
+// Confeti al confirmar (vendor/confetti-1.9.3.js): dos cañones desde los lados con los colores del póster.
+const confeti = window.confetti
+  ? confetti.create(document.getElementById("rsvp-confetti"), { resize: true })
+  : null;
+function lanzarConfeti() {
+  if (!confeti) return;
+  const colors = typeof COLORES !== "undefined" ? COLORES.flat() : undefined;
+  const base = { particleCount: 70, spread: 65, startVelocity: 55, colors, disableForReducedMotion: true };
+  const disparo = () => {
+    confeti({ ...base, angle: 60, origin: { x: 0, y: 0.75 } });
+    confeti({ ...base, angle: 120, origin: { x: 1, y: 0.75 } });
+  };
+  disparo();
+  setTimeout(disparo, 250);
+}
+
 // Agregar al calendario: Android abre Google Calendar; iPhone, Mac y Windows usan evento.ics.
 // Las horas son UTC: 4pm a 2am en Costa Rica (UTC-6). Si cambian, cambiar también evento.ics.
 const calendario = document.getElementById("btn-calendario");
@@ -45,6 +61,11 @@ dialogo.addEventListener("close", () => avisar("aviso"));
 addEventListener("pagehide", () => avisar("aviso"));
 
 document.getElementById("btn-asistir").addEventListener("click", () => {
+  // Colores de la pantalla en que se abrió (los pone pintarPie en el pie, script.js)
+  const pie = document.querySelector(".footer");
+  for (const v of ["--marino", "--marino-oscuro", "--acento", "--borde", "--texto-boton"]) {
+    dialogo.style.setProperty(v, pie.style.getPropertyValue(v));
+  }
   form.hidden = false;
   document.getElementById("rsvp-listo").hidden = true;
   estado.textContent = "";
@@ -89,4 +110,5 @@ form.addEventListener("submit", async (e) => {
   form.hidden = true;
   document.getElementById("rsvp-gracias").textContent = `¡Gracias, ${nombre}! Nos vemos el 30 de enero.`;
   document.getElementById("rsvp-listo").hidden = false;
+  lanzarConfeti();
 });
