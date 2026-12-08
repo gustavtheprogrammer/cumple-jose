@@ -26,18 +26,23 @@ if (/Android/i.test(navigator.userAgent)) {
   calendario.target = "_blank";
   calendario.rel = "noopener";
 }
-let confirmado = null; // { fila, nombre } de la última confirmación, para marcar "Calendario: Sí"
-calendario.addEventListener("click", () => {
+// Correo de aviso (lo manda Apps Script): "calendario" si toca Agregar al calendario,
+// "aviso" si cierra la ventana o sale de la página sin tocarlo. Solo el primero cuenta.
+let confirmado = null; // { fila, nombre } de la última confirmación
+function avisar(accion) {
   if (!confirmado || SIMULADO) return;
-  // keepalive: que el aviso llegue aunque el navegador abra el calendario y deje la página
+  // keepalive: que llegue aunque el navegador abra el calendario o se cierre la página
   fetch(ASISTENCIA_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ accion: "calendario", ...confirmado }),
+    body: JSON.stringify({ accion, ...confirmado }),
     keepalive: true,
   }).catch(() => {});
-  confirmado = null; // una vez basta
-});
+  confirmado = null;
+}
+calendario.addEventListener("click", () => avisar("calendario"));
+dialogo.addEventListener("close", () => avisar("aviso"));
+addEventListener("pagehide", () => avisar("aviso"));
 
 document.getElementById("btn-asistir").addEventListener("click", () => {
   form.hidden = false;

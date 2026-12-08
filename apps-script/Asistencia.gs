@@ -7,14 +7,20 @@
  *   3. Implementar > Nueva implementación > Aplicación web,
  *      ejecutar como "Yo", acceso "Cualquier persona". Autorice los permisos.
  *   4. Copie la URL de la aplicación web a ASISTENCIA_URL en rsvp.js.
+ *   5. Correo de aviso: en el editor elija la función autorizarCorreo y toque Ejecutar (una vez)
+ *      para dar el permiso de enviar correos.
  *   Cada vez que cambie este archivo hay que crear una nueva versión de la implementación.
  *
  * Confirmar:  { nombre, transporte }  -> { ok: true, fila } y agrega una fila con Calendario = "No".
- * Calendario: { accion: "calendario", fila, nombre } -> { ok: true } y pone Calendario = "Sí" en esa fila.
+ * Calendario: { accion: "calendario", fila, nombre } -> pone Calendario = "Sí" y manda el correo.
+ * Aviso:      { accion: "aviso", fila, nombre } -> manda el correo con Calendario = "No"
+ *             (la página lo pide al cerrar la ventana o salir sin tocar el calendario).
+ * Cada confirmación manda un solo correo.
  * Errores: { ok: false, error: "bad_name" | "bad_transporte" | "bad_fila" | "server" }.
  */
 
 var MAX_NOMBRE = 80;
+var CORREO = 'gystavocorralesgrana3@gmail.com'; // recibe el correo de cada confirmación
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
@@ -39,7 +45,9 @@ function doPost(e) {
     var nombre = String(body.nombre || '').replace(/\s+/g, ' ').trim();
     if (!nombre || nombre.length > MAX_NOMBRE) return json_({ ok: false, error: 'bad_name' });
 
-    if (body.accion === 'calendario') return marcarCalendario_(body.fila, nombre);
+    if (body.accion === 'calendario' || body.accion === 'aviso') {
+      return avisar_(body.fila, nombre, body.accion === 'calendario');
+    }
 
     var transporte = body.transporte;
     if (transporte !== 'Sí' && transporte !== 'No') return json_({ ok: false, error: 'bad_transporte' });
@@ -63,13 +71,42 @@ function doPost(e) {
   }
 }
 
-// Solo marca la fila si el nombre coincide: evita marcar a otra persona por un número de fila equivocado.
-function marcarCalendario_(fila, nombre) {
+// Marca el calendario (si agendó) y manda el correo una sola vez por confirmación.
+// Solo actúa si el nombre coincide con la fila: evita tocar a otra persona por un número equivocado.
+function avisar_(fila, nombre, agendo) {
   var hoja = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   fila = Number(fila);
   if (!(fila >= 2 && fila <= hoja.getLastRow() && fila % 1 === 0)) return json_({ ok: false, error: 'bad_fila' });
-  var guardado = String(hoja.getRange(fila, 2).getValue());
-  if (guardado !== nombre && guardado !== textoSeguro_(nombre)) return json_({ ok: false, error: 'bad_fila' });
-  hoja.getRange(fila, 4).setValue('Sí');
+  var f = hoja.getRange(fila, 1, 1, 4).getValues()[0]; // [Fecha, Nombre, Transporte, Calendario]
+  if (String(f[1]) !== nombre && String(f[1]) !== textoSeguro_(nombre)) return json_({ ok: false, error: 'bad_fila' });
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    if (agendo) hoja.getRange(fila, 4).setValue('Sí');
+    // Recordar qué confirmaciones ya avisaron, fuera de la hoja. La fecha en la clave evita
+    // confundir filas si se borran filas y los números se corren.
+    var props = PropertiesService.getScriptProperties();
+    var clave = 'aviso_' + fila + '_' + (f[0] instanceof Date ? f[0].getTime() : f[0]);
+    if (!props.getProperty(clave)) {
+      props.setProperty(clave, '1');
+      MailApp.sendEmail(CORREO, 'Registro de Fiesta', textoAviso_(nombre, f[2], agendo ? 'Sí' : 'No'));
+    }
+  } finally {
+    lock.releaseLock();
+  }
   return json_({ ok: true });
+}
+
+function textoAviso_(nombre, transporte, calendario) {
+  var si = function (v) { return v === 'Sí' ? 'sí' : 'no'; };
+  return 'La persona "' + nombre + '" confirmó su asistencia para la fiesta, además ' +
+    si(transporte) + ' solicitó transporte para ese día.\n\n' +
+    'Y por último, queremos confirmarte que ' + si(calendario) +
+    ' agregó al calendario la fecha de tu cumpleaños.';
+}
+
+// Ejecutar una vez desde el editor: solo sirve para que Google pida el permiso de enviar correos.
+function autorizarCorreo() {
+  Logger.log('Correos disponibles hoy: ' + MailApp.getRemainingDailyQuota());
 }
