@@ -20,7 +20,7 @@
  */
 
 var MAX_NOMBRE = 80;
-var CORREO = 'gystavocorralesgrana3@gmail.com'; // recibe el correo de cada confirmación
+var CORREO = 'CORREO_AQUI'; // recibe el correo de cada confirmación; el correo real se pone solo en Apps Script (el repo es público)
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
