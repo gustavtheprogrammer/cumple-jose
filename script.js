@@ -27,7 +27,7 @@ const SCENES = [
   { type: "live", lines: ["SAVE", "THE", "DATE"] },
   { type: "front", lines: ["30", "01", "27"] },
   { type: "tonight", lines: ["JOSE'S", "30TH", "BIRTHDAY"] },
-  { type: "live", lines: ["SAN", "JOSE"] },
+  { type: "live", lines: ["SAN", "JOSÉ"] },
   { type: "countdown", lines: faltan() },
 ];
 
@@ -130,4 +130,4 @@ function salir(i) {
 }
 
 // Esperar la fuente evita que la primera vuelta salga en el fallback.
-document.fonts.load("1em Anton").finally(() => mostrar(0));
+document.fonts.load('1em "TAN Buster"').finally(() => mostrar(0));
