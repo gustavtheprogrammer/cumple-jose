@@ -39,12 +39,12 @@ function lanzarConfeti() {
 }
 
 // Agregar al calendario: Android abre Google Calendar; iPhone, Mac y Windows usan evento.ics.
-// Las horas son UTC: 4pm a 2am en Costa Rica (UTC-6). Si cambian, cambiar también evento.ics.
+// Las horas son UTC: 4pm a 12am (medianoche) en Costa Rica (UTC-6). Si cambian, cambiar también evento.ics.
 const calendario = document.getElementById("btn-calendario");
 if (/Android/i.test(navigator.userAgent)) {
   calendario.href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
     "&text=" + encodeURIComponent("Cumpleaños de Jose") +
-    "&dates=20270130T220000Z/20270131T080000Z" +
+    "&dates=20270130T220000Z/20270131T060000Z" +
     "&location=" + encodeURIComponent("Santa Ana, San José");
   calendario.target = "_blank";
   calendario.rel = "noopener";
