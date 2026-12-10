@@ -1,0 +1,79 @@
+/* Página de Dress Code: galería tipo masonry (columnas) con las fotos de outfits/. */
+@font-face {
+  font-family: "TAN Buster";
+  src: url("fonts/tan-buster-bold.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Registradas para que el cambio de color sea una transición suave (sin esto cambia de golpe) */
+@property --fondo { syntax: "<color>"; inherits: true; initial-value: #142C46; }
+@property --letras { syntax: "<color>"; inherits: true; initial-value: #386290; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  padding: 64px 16px calc(32px + env(safe-area-inset-bottom)); /* 64px arriba: el título un poco más abajo */
+  /* mismos colores y foco de luz que las pantallas del póster; dresscode.js los va cambiando */
+  background-color: var(--fondo);
+  background-image: radial-gradient(
+    ellipse 130% 90% at 50% 0%,
+    color-mix(in srgb, var(--fondo) 88%, white) 0%,
+    var(--fondo) 55%,
+    color-mix(in srgb, var(--fondo) 55%, black) 100%
+  );
+  transition: --fondo 1s ease, --letras 1s ease;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+}
+
+.dc-cabeza { margin-bottom: 40px; text-align: center; }
+.dc-cabeza h1 {
+  font: 400 clamp(36px, 9vw, 72px)/1.1 "TAN Buster", Impact, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--letras);
+}
+
+/* Columnas como en el diseño: 1 / 2 / 3 / 4 según el ancho */
+.dc-grid {
+  max-width: 1280px;
+  margin: 0 auto;
+  list-style: none;
+  columns: 1;
+  column-gap: 16px;
+}
+@media (min-width: 640px) { .dc-grid { columns: 2; } }
+@media (min-width: 1024px) { .dc-grid { columns: 3; } }
+@media (min-width: 1280px) { .dc-grid { columns: 4; } }
+
+.dc-grid li {
+  margin-bottom: 16px;
+  break-inside: avoid;
+  perspective: 1000px;
+  /* entrada: aparece subiendo, una tras otra (--i lo pone dresscode.js) */
+  opacity: 0;
+  transform: translateY(30px) scale(0.95);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+  transition-delay: calc(var(--i, 0) * 50ms);
+}
+.dc-grid.visible li { opacity: 1; transform: none; }
+
+.dc-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgb(0 0 0 / 0.3);
+  /* inclinación 3D siguiendo el mouse: --rx y --ry los pone dresscode.js */
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--s, 1));
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.2), box-shadow 0.3s ease-in-out;
+}
+.dc-grid img:hover { box-shadow: 0 20px 25px rgb(0 0 0 / 0.45); }
+.dc-grid img:active { --s: 0.95; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-grid li { opacity: 1; transform: none; transition: none; }
+  .dc-grid img { transform: none; transition: none; }
+}
