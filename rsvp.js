@@ -7,10 +7,10 @@ const dialogo = document.getElementById("rsvp");
 const form = document.getElementById("rsvp-form");
 const estado = document.getElementById("rsvp-estado");
 const enviar = form.querySelector("[type=submit]");
-const salida = document.getElementById("rsvp-salida");
+const desde = document.getElementById("rsvp-salida"); // no llamarla "salida": script.js ya usa ese nombre
 
 // "¿Desde dónde?" solo aparece (y solo es obligatoria) si necesita transporte.
-function mostrarSalida(si) { salida.hidden = salida.disabled = !si; }
+function mostrarSalida(si) { desde.hidden = desde.disabled = !si; }
 form.addEventListener("change", (e) => {
   if (e.target.name === "transporte") mostrarSalida(e.target.value === "Sí");
 });
