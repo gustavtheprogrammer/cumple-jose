@@ -27,7 +27,7 @@ const SCENES = [
   { type: "live", lines: ["SAVE", "THE", "DATE"] },
   { type: "front", lines: ["30", "01", "27"] },
   { type: "tonight", lines: ["JOSE'S", "30TH", "BIRTHDAY"] },
-  { type: "live", lines: ["SAN", "JOSÉ"] },
+  { type: "live", lines: ["SANTA", "ANA,", "SAN", "JOSÉ"] },
   { type: "countdown", lines: faltan() },
 ];
 

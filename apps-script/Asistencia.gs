@@ -11,7 +11,8 @@
  *      para dar el permiso de enviar correos.
  *   Cada vez que cambie este archivo hay que crear una nueva versión de la implementación.
  *
- * Confirmar:  { nombre, transporte }  -> { ok: true, fila } y agrega una fila con Calendario = "No".
+ * Confirmar:  { nombre, transporte: "Cartago" | "Plaza del Sol" | "No" }  -> { ok: true, fila }
+ *             y agrega una fila con Calendario = "No".
  * Calendario: { accion: "calendario", fila, nombre } -> pone Calendario = "Sí" y manda el correo.
  * Aviso:      { accion: "aviso", fila, nombre } -> manda el correo con Calendario = "No"
  *             (la página lo pide al cerrar la ventana o salir sin tocar el calendario).
@@ -20,6 +21,8 @@
  */
 
 var MAX_NOMBRE = 80;
+// 'Sí' sin lugar: páginas viejas guardadas en caché que todavía no preguntan desde dónde.
+var TRANSPORTE = ['Cartago', 'Plaza del Sol', 'No', 'Sí'];
 var CORREO = 'CORREO_AQUI'; // recibe el correo de cada confirmación; el correo real se pone solo en Apps Script (el repo es público)
 
 function json_(obj) {
@@ -50,7 +53,7 @@ function doPost(e) {
     }
 
     var transporte = body.transporte;
-    if (transporte !== 'Sí' && transporte !== 'No') return json_({ ok: false, error: 'bad_transporte' });
+    if (TRANSPORTE.indexOf(transporte) < 0) return json_({ ok: false, error: 'bad_transporte' });
 
     var lock = LockService.getScriptLock();
     lock.waitLock(30000);
@@ -100,8 +103,10 @@ function avisar_(fila, nombre, agendo) {
 
 function textoAviso_(nombre, transporte, calendario) {
   var si = function (v) { return v === 'Sí' ? 'sí' : 'no'; };
+  var pidio = transporte === 'No' ? 'no solicitó transporte'
+    : 'sí solicitó transporte' + (transporte === 'Sí' ? '' : ' desde ' + transporte);
   return 'La persona "' + nombre + '" confirmó su asistencia para la fiesta, además ' +
-    si(transporte) + ' solicitó transporte para ese día.\n\n' +
+    pidio + ' para ese día.\n\n' +
     'Y por último, queremos confirmarte que ' + si(calendario) +
     ' agregó al calendario la fecha de tu cumpleaños.';
 }

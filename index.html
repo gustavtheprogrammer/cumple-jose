@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
   <main class="poster">
@@ -18,8 +18,6 @@
   <footer class="footer" id="footer">
     <button type="button" class="ft-btn ft-principal" id="btn-asistir">Asistir</button>
     <a class="ft-btn" href="https://pin.it/2K9A4Rjs7" target="_blank" rel="noopener">Dress Code</a>
-    <!-- shortcut: busca el lugar por nombre; si Waze elige otro sitio, cambiar por el link de "Compartir" del lugar en Waze -->
-    <a class="ft-btn" href="https://waze.com/ul?q=El%20Moro%20Lindora%20Santa%20Ana%20Costa%20Rica&amp;navigate=yes" target="_blank" rel="noopener">Ubicación</a>
   </footer>
   <dialog class="rsvp" id="rsvp" aria-labelledby="rsvp-titulo">
     <button type="button" class="rsvp-x" data-cerrar aria-label="Cerrar">×</button>
@@ -33,6 +31,12 @@
         <label>Sí <input type="radio" name="transporte" value="Sí" required></label>
         <label>No <input type="radio" name="transporte" value="No"></label>
       </fieldset>
+      <!-- disabled mientras está oculto: así su required no bloquea el envío cuando eligen "No" -->
+      <fieldset class="rsvp-opciones" id="rsvp-salida" hidden disabled>
+        <legend>¿Desde dónde?</legend>
+        <label>Cartago <input type="radio" name="salida" value="Cartago" required></label>
+        <label>Plaza del Sol <input type="radio" name="salida" value="Plaza del Sol"></label>
+      </fieldset>
       <button type="submit" class="ft-btn ft-principal">Confirmar</button>
       <p class="rsvp-estado" id="rsvp-estado" role="status"></p>
     </form>
@@ -44,8 +48,8 @@
     <!-- dentro del dialog: lo que no está en él queda detrás del fondo oscuro de la ventana -->
     <canvas class="rsvp-confetti" id="rsvp-confetti" aria-hidden="true"></canvas>
   </dialog>
-  <script src="script.js?v=12"></script>
+  <script src="script.js?v=13"></script>
   <script src="vendor/confetti-1.9.3.js"></script>
-  <script src="rsvp.js?v=7"></script>
+  <script src="rsvp.js?v=8"></script>
 </body>
 </html>

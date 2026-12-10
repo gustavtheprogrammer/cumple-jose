@@ -7,10 +7,17 @@ const dialogo = document.getElementById("rsvp");
 const form = document.getElementById("rsvp-form");
 const estado = document.getElementById("rsvp-estado");
 const enviar = form.querySelector("[type=submit]");
+const salida = document.getElementById("rsvp-salida");
+
+// "¿Desde dónde?" solo aparece (y solo es obligatoria) si necesita transporte.
+function mostrarSalida(si) { salida.hidden = salida.disabled = !si; }
+form.addEventListener("change", (e) => {
+  if (e.target.name === "transporte") mostrarSalida(e.target.value === "Sí");
+});
 
 const ERRORES = {
   bad_name: "Escribe tu nombre (máximo 80 letras).",
-  bad_transporte: "Elige si necesitas transporte.",
+  bad_transporte: "Elige si necesitas transporte y desde dónde.",
   network: "No hay conexión. Intenta de nuevo.",
   server: "Algo falló. Intenta de nuevo en un momento.",
 };
@@ -99,7 +106,9 @@ form.addEventListener("submit", async (e) => {
   const nombre = form.nombre.value.trim();
   enviar.disabled = true; // evita filas repetidas por doble toque
   estado.textContent = "Enviando…";
-  const r = await guardar({ nombre, transporte: form.transporte.value });
+  // A la hoja va "Cartago", "Plaza del Sol" o "No"
+  const transporte = form.transporte.value === "Sí" ? form.salida.value : "No";
+  const r = await guardar({ nombre, transporte });
   enviar.disabled = false;
   if (!r.ok) {
     estado.textContent = ERRORES[r.error] || ERRORES.server;
@@ -107,6 +116,7 @@ form.addEventListener("submit", async (e) => {
   }
   confirmado = r.fila ? { fila: r.fila, nombre } : null;
   form.reset();
+  mostrarSalida(false);
   form.hidden = true;
   document.getElementById("rsvp-gracias").textContent = `¡Gracias, ${nombre}! Nos vemos el 30 de enero.`;
   document.getElementById("rsvp-listo").hidden = false;
