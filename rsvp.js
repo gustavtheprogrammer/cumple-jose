@@ -45,7 +45,7 @@ if (/Android/i.test(navigator.userAgent)) {
   calendario.href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
     "&text=" + encodeURIComponent("Cumpleaños de Jose") +
     "&dates=20270130T220000Z/20270131T080000Z" +
-    "&location=" + encodeURIComponent("El Moro, Lindora, Santa Ana, Costa Rica");
+    "&location=" + encodeURIComponent("Santa Ana, San José");
   calendario.target = "_blank";
   calendario.rel = "noopener";
 }
