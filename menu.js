@@ -9,11 +9,13 @@ function mover(a) {
   cursor.style.setProperty("--x", `${a.offsetLeft}px`);
   cursor.style.setProperty("--w", `${a.offsetWidth}px`);
 }
+// Solo con mouse y con teclado: en el celular, mover la píldora al tocar hace que el iPhone
+// tome el primer toque como "pasar por encima" y haya que tocar dos veces para entrar.
 for (const a of enlaces) {
-  a.addEventListener("pointerenter", () => mover(a));
-  a.addEventListener("focus", () => mover(a));
+  a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") mover(a); });
+  a.addEventListener("focus", () => { if (a.matches(":focus-visible")) mover(a); });
 }
-menu.addEventListener("pointerleave", () => mover(actual));
+menu.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") mover(actual); });
 menu.addEventListener("focusout", () => mover(actual));
 mover(actual);
 // el ancho cambia cuando llega Montserrat
