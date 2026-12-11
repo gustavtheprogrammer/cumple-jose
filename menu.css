@@ -30,6 +30,9 @@
   color: var(--letras, #386290);
   border-radius: 999px;
   transition: color 0.25s;
+  /* el toque va directo al enlace: sin esperar a ver si es doble toque para zoom (iPhone) */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 /* el que tiene la píldora encima: oscuro para leerse sobre el color de las letras */
 .menu a.sobre { color: color-mix(in srgb, var(--fondo, #142C46) 20%, black); }
