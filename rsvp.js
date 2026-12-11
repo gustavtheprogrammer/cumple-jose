@@ -67,17 +67,26 @@ calendario.addEventListener("click", () => avisar("calendario"));
 dialogo.addEventListener("close", () => avisar("aviso"));
 addEventListener("pagehide", () => avisar("aviso"));
 
-document.getElementById("btn-asistir").addEventListener("click", () => {
-  // Colores de la pantalla en que se abrió (los pone pintarPie en el pie, script.js)
-  const pie = document.querySelector(".footer");
+function abrirAsistencia() {
+  // Colores fijos de la pantalla en que se abrió (los pone pintarColores en el body, script.js)
   for (const v of ["--marino", "--marino-oscuro", "--acento", "--borde", "--texto-boton"]) {
-    dialogo.style.setProperty(v, pie.style.getPropertyValue(v));
+    dialogo.style.setProperty(v, document.body.style.getPropertyValue(v));
   }
   form.hidden = false;
   document.getElementById("rsvp-listo").hidden = true;
   estado.textContent = "";
   dialogo.showModal();
-});
+}
+
+// "Asistir" del menú (./#asistir, también desde Dress Code) abre la ventana.
+// Se quita el #asistir para que el menú vuelva a funcionar si la cierran y lo tocan otra vez.
+function abrirSiLoPiden() {
+  if (location.hash !== "#asistir") return;
+  history.replaceState(null, "", location.pathname + location.search);
+  abrirAsistencia();
+}
+abrirSiLoPiden();
+addEventListener("hashchange", abrirSiLoPiden);
 
 dialogo.addEventListener("click", (e) => {
   if (e.target === dialogo || e.target.closest("[data-cerrar]")) dialogo.close();

@@ -14,7 +14,7 @@
 
 body {
   min-height: 100vh;
-  padding: 64px 16px calc(32px + env(safe-area-inset-bottom)); /* 64px arriba: el título un poco más abajo */
+  padding: 104px 16px calc(32px + env(safe-area-inset-bottom)); /* arriba: lugar para el menú fijo y el título un poco más abajo */
   /* mismos colores y foco de luz que las pantallas del póster; dresscode.js los va cambiando */
   background-color: var(--fondo);
   background-image: radial-gradient(

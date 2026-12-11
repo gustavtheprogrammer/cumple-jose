@@ -1,0 +1,52 @@
+/* Menú de arriba (Inicio, Asistir, Dress Code), igual en index.html y dresscode.html.
+   La píldora (.menu-cursor) sigue al mouse y vuelve a la página actual; menu.js la mueve.
+   Colores: --fondo y --letras de la pantalla actual, que ponen script.js y dresscode.js en el body. */
+.menu {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 10;
+  transform: translateX(-50%);
+}
+.menu ul {
+  position: relative;
+  display: flex;
+  padding: 3px;
+  border: 1.5px solid var(--letras, #386290);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fondo, #142C46) 35%, black); /* pantalla oscurecida, como la ventana de confirmación */
+  list-style: none;
+  transition: background-color 0.4s, border-color 0.4s;
+}
+.menu a {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: 5px 10px;
+  font: 700 11px/1.2 Montserrat, system-ui, sans-serif;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--letras, #386290);
+  border-radius: 999px;
+  transition: color 0.25s;
+}
+/* el que tiene la píldora encima: oscuro para leerse sobre el color de las letras */
+.menu a.sobre { color: color-mix(in srgb, var(--fondo, #142C46) 20%, black); }
+.menu a:focus-visible { outline: 2px solid var(--letras, #386290); outline-offset: 2px; }
+@media (min-width: 768px) { .menu a { padding: 8px 16px; font-size: 13px; } }
+
+.menu-cursor {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  z-index: 0;
+  width: var(--w, 0);
+  border-radius: 999px;
+  background: var(--letras, #386290);
+  transform: translateX(var(--x, 0));
+  /* un poco de rebote, como el resorte del diseño original */
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.4s;
+}
+@media (prefers-reduced-motion: reduce) { .menu-cursor { transition: none; } }

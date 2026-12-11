@@ -89,26 +89,28 @@ function actualizar() {
 setInterval(actualizar, 1000);
 
 // Quitar y volver a poner .active reinicia las animaciones CSS en cada vuelta.
-// El pie toma los colores de la pantalla actual: fondo oscurecido, botones del color de las letras.
-// La ventana de confirmación copia estos colores al abrirse (rsvp.js) y no cambia mientras está abierta.
-const pie = document.querySelector(".footer");
+// Los colores de la pantalla actual van al body: los usan el menú (menu.css) y la ventana de
+// confirmación, que los copia al abrirse (rsvp.js) y no cambia mientras está abierta.
 // Texto del botón relleno: oscuro sobre colores claros, blanco sobre oscuros (que se lea).
 const esClaro = (hex) => {
   const [r, g, b] = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
   return 0.299 * r + 0.587 * g + 0.114 * b > 130;
 };
-function pintarPie(i) {
+function pintarColores(i) {
   const [fondo, letras] = COLORES[i % COLORES.length];
-  pie.style.setProperty("--marino", `color-mix(in srgb, ${fondo} 35%, black)`);
-  pie.style.setProperty("--marino-oscuro", `color-mix(in srgb, ${fondo} 20%, black)`);
-  pie.style.setProperty("--acento", letras);
-  pie.style.setProperty("--borde", letras);
-  pie.style.setProperty("--texto-boton", esClaro(letras) ? "#111" : "#fff");
+  const css = document.body.style;
+  css.setProperty("--fondo", fondo);
+  css.setProperty("--letras", letras);
+  css.setProperty("--marino", `color-mix(in srgb, ${fondo} 35%, black)`);
+  css.setProperty("--marino-oscuro", `color-mix(in srgb, ${fondo} 20%, black)`);
+  css.setProperty("--acento", letras);
+  css.setProperty("--borde", letras);
+  css.setProperty("--texto-boton", esClaro(letras) ? "#111" : "#fff");
 }
 console.assert(esClaro("#DBDD35") && !esClaro("#386290"), "esClaro");
 
 function mostrar(i) {
-  pintarPie(i);
+  pintarColores(i);
   escenas.forEach((el, j) => {
     el.classList.remove("leaving");
     el.classList.toggle("active", i === j);
