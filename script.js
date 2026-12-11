@@ -90,7 +90,7 @@ setInterval(actualizar, 1000);
 
 // Quitar y volver a poner .active reinicia las animaciones CSS en cada vuelta.
 // Los colores de la pantalla actual van al body: los usan el menú (menu.css) y la ventana de
-// confirmación, que los copia al abrirse (rsvp.js) y no cambia mientras está abierta.
+// confirmación, que cambia de color junto con las pantallas aunque esté abierta.
 // Texto del botón relleno: oscuro sobre colores claros, blanco sobre oscuros (que se lea).
 const esClaro = (hex) => {
   const [r, g, b] = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));

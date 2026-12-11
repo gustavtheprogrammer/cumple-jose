@@ -152,6 +152,8 @@ button.ft-principal { background-color: var(--acento); }
   color: var(--blanco);
   font: 16px/1.4 system-ui, sans-serif;
 }
+/* cambio de color suave junto con las pantallas del póster */
+.rsvp, .rsvp h2, .rsvp input, .rsvp-x { transition: background-color 0.4s, border-color 0.4s, color 0.4s; }
 .rsvp::backdrop { background: rgb(0 0 0 / 0.75); }
 .rsvp h2 {
   margin-bottom: 20px;

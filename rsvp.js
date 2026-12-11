@@ -67,11 +67,9 @@ calendario.addEventListener("click", () => avisar("calendario"));
 dialogo.addEventListener("close", () => avisar("aviso"));
 addEventListener("pagehide", () => avisar("aviso"));
 
+// La ventana hereda del body los colores de la pantalla actual (pintarColores, script.js)
+// y cambia con ella mientras está abierta.
 function abrirAsistencia() {
-  // Colores fijos de la pantalla en que se abrió (los pone pintarColores en el body, script.js)
-  for (const v of ["--marino", "--marino-oscuro", "--acento", "--borde", "--texto-boton"]) {
-    dialogo.style.setProperty(v, document.body.style.getPropertyValue(v));
-  }
   form.hidden = false;
   document.getElementById("rsvp-listo").hidden = true;
   estado.textContent = "";
